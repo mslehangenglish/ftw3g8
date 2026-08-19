@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Exercises (Section VIII, IX, X) - Ms Lê Hằng English</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================
+       1. GIAO DIỆN NỀN LOANG & HỌA TIẾT SVG GAMIFICATION
+       ========================================== */
+    :root {
+      --primary-purple: #8854C0;
+      --accent-yellow: #FDCB6E;
+      --accent-teal: #00C9A7;
+      --correct-green: #00D26A;
+      --wrong-red: #FF4757;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --text-dark: #2D3436;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Quicksand', 'Nunito', sans-serif;
+      min-height: 100vh;
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 10px;
+      position: relative;
+      overflow-x: hidden;
+      
+      /* Gradient chuyển màu loang mượt continuous */
+      background: linear-gradient(-45deg, #8854C0, #FDCB6E, #00C9A7, #FF7675, #6C5CE7);
+      background-size: 400% 400%;
+      animation: gradientSmooth 15s ease infinite;
+    }
+
+    @keyframes gradientSmooth {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Họa tiết SVG lơ lửng vui nhộn */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.28;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 100 100"><path fill="%23FFF" d="M25,10 L29,20 L40,20 L31,27 L34,38 L25,31 L16,38 L19,27 L10,20 L21,20 Z"/><circle cx="75" cy="25" r="7" fill="%23FFF"/><path fill="%23FFF" d="M70,75 C70,70 80,70 80,75 C85,75 85,85 80,85 C80,90 70,90 70,85 C65,85 65,75 70,75 Z"/><path fill="%23FFF" d="M20,70 Q25,60 30,70 T40,70 T30,80 T20,70 Z"/><path fill="%23FFF" d="M80,15 C82,10 88,10 90,15 C95,17 95,23 90,25 C88,30 82,30 80,25 C75,23 75,17 80,15 Z"/></svg>');
+      background-size: 140px 140px;
+      animation: floatPattern 22s linear infinite;
+    }
+
+    @keyframes floatPattern {
+      from { background-position: 0 0; }
+      to { background-position: 500px 1000px; }
+    }
+
+    /* ==========================================
+       2. BỐ CỤC CHÍNH (CONTAINER)
+       ========================================== */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 820px;
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 25px 30px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22), 0 0 0 8px rgba(255,255,255,0.45);
+      backdrop-filter: blur(12px);
+    }
+
+    .teacher-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .teacher-header h5 {
+      font-size: 0.95rem;
+      color: var(--primary-purple);
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: #E8D8F8;
+      display: inline-block;
+      padding: 5px 18px;
+      border-radius: 20px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+    }
+
+    .alert-banner {
+      background: #FFF9DB;
+      border: 3px dashed #FCC419;
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin-bottom: 25px;
+      text-align: center;
+      color: #D9480F;
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .alert-banner .title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: block;
+      margin-bottom: 4px;
+      color: #E65100;
+    }
+
+    .alert-banner .highlight {
+      color: #D32F2F;
+      text-decoration: underline;
+      font-style: italic;
+    }
+
+    .progress-box {
+      margin-bottom: 25px;
+      background: #E9ECEF;
+      border-radius: 14px;
+      height: 20px;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid #CED4DA;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00C9A7, #00D26A);
+      transition: width 0.4s ease;
+    }
+
+    /* ==========================================
+       3. THẺ CÂU HỎI & NÚT LỰA CHỌN 3D
+       ========================================== */
+    .section-heading {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--primary-purple);
+      margin: 25px 0 15px 0;
+      padding: 12px 18px;
+      background: #F1F3F5;
+      border-radius: 16px;
+      border-left: 6px solid var(--primary-purple);
+      line-height: 1.5;
+    }
+
+    .question-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      border: 2px solid #E9ECEF;
+      transition: transform 0.2s ease;
+    }
+
+    .question-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #2D3436;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #F8F9FA;
+      border: 2px solid #E9ECEF;
+      border-bottom: 5px solid #CED4DA;
+      border-radius: 18px;
+      padding: 14px 20px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #495057;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      transform: scale(1.01) translateY(-2px);
+      border-color: #B2BEC3;
+      background: #FFFFFF;
+    }
+
+    .option-btn:active:not(.disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .option-btn.correct {
+      background-color: #D4EDDA !important;
+      border-color: var(--correct-green) !important;
+      border-bottom-color: #27AE60 !important;
+      color: #155724 !important;
+    }
+
+    .option-btn.wrong {
+      background-color: #F8D7DA !important;
+      border-color: var(--wrong-red) !important;
+      border-bottom-color: #C0392B !important;
+      color: #721C24 !important;
+      animation: shake 0.4s ease;
+    }
+
+    .option-btn.disabled {
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    /* ==========================================
+       4. KHUNG GIẢI THÍCH CHI TIẾT 4 BƯỚC
+       ========================================== */
+    .explanation-box {
+      display: none;
+      margin-top: 18px;
+      background: #F8F9FA;
+      border: 2px dashed var(--primary-purple);
+      border-left: 6px solid var(--primary-purple);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 0.93rem;
+      line-height: 1.65;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .explanation-box .exp-title {
+      font-weight: 800;
+      color: var(--primary-purple);
+      font-size: 1rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .explanation-box .step {
+      margin-bottom: 8px;
+    }
+
+    .explanation-box ul {
+      margin-left: 22px;
+      margin-bottom: 8px;
+    }
+
+    .explanation-box ul li {
+      margin-bottom: 3px;
+    }
+
+    .explanation-box .highlight-green {
+      color: #27AE60;
+      font-weight: 700;
+    }
+
+    /* ==========================================
+       5. NÚT NỘP BÀI VÀ POPUP KẾT QUẢ
+       ========================================== */
+    .submit-container {
+      text-align: center;
+      margin-top: 35px;
+      margin-bottom: 15px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(180deg, #00C9A7 0%, #00B894 100%);
+      color: white;
+      border: none;
+      border-bottom: 6px solid #008F68;
+      border-radius: 22px;
+      padding: 16px 50px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0,201,167,0.35);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0,201,167,0.45);
+    }
+
+    .submit-btn:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 26px;
+      padding: 32px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-score {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--primary-purple);
+      margin: 15px 0;
+    }
+
+    .modal-feedback {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #2D3436;
+      margin-bottom: 25px;
+      background: #F8F9FA;
+      padding: 16px;
+      border-radius: 18px;
+      border: 2px dashed #B2BEC3;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--primary-purple);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <div class="teacher-header">
+      <h5>Giáo viên tạo: Ms Lê Hằng English</h5>
+    </div>
+
+    <div class="alert-banner">
+      <span class="title">⚠️ LỜI NHẮC CỰC KỲ QUAN TRỌNG ⚠️</span>
+      Chỉ có đọc kỹ giải thích ngay sau mỗi câu, sau đó ghi lại từ vựng/cấu trúc mới vào vở để học thì mới thực sự giỏi lên.<br>
+      Làm cho xong mà không đọc giải thích hay đọc qua loa không ghi chép thì chỉ tốn thời gian vô ích!<br>
+      <span class="highlight">* Kéo tới đâu, làm tới đó! *</span>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div id="quiz-container"></div>
+
+    <div class="submit-container">
+      <button class="submit-btn" onclick="submitQuiz()">NỘP BÀI KIỂM TRA 🚀</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-content">
+      <h2 style="color: var(--primary-purple);">🎉 KẾT QUẢ BÀI THI 🎉</h2>
+      <div class="modal-score" id="modal-score-text">0 / 0</div>
+      <div class="modal-feedback" id="modal-feedback-text"></div>
+      <button class="close-btn" onclick="closeModal()">Xem lại đáp án chi tiết</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. CƠ SỞ DỮ LIỆU ĐỀ BÀI (VIII, IX, X)
+       ========================================== */
+    const quizData = [
+      // ----- SECTION VIII -----
+      {
+        id: "viii_1",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "1. British people/ enjoy/ watch/ television/ their free time",
+        options: [
+          { letter: "A", text: "British people enjoy watching television in their free time." },
+          { letter: "B", text: "British people enjoy to watch television on their free time." },
+          { letter: "C", text: "British people enjoys watching television in their free time." },
+          { letter: "D", text: "British people enjoy watching television on their free time." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Người Anh thích xem truyền hình vào thời gian rảnh rỗi của họ.'",
+          step2: [
+            "A. British people enjoy watching television in their free time. (Đúng enjoy + V-ing và giới từ 'in their free time').",
+            "B. ...enjoy to watch... on... (Sai dùng 'to watch' và giới từ 'on').",
+            "C. ...enjoys... (Chủ ngữ số nhiều 'British people' không thêm 's' ở động từ 'enjoy').",
+            "D. ...on their free time. (Sai giới từ 'on' thay vì 'in')."
+          ],
+          step3: "Tại sao chọn A? Cấu trúc chỉ sở thích: 'enjoy + V-ing' (enjoy watching). Giới từ đi với thời gian rảnh: 'in one's free time'. Chủ ngữ số nhiều 'British people' đi với động từ nguyên thể 'enjoy'.",
+          step4: "Loại B, D sai giới từ; loại C chia sai động từ số nhiều."
+        }
+      },
+      {
+        id: "viii_2",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "2. Harry/ be/ kind of addicted/ Internet/ recently",
+        options: [
+          { letter: "A", text: "Harry has been kind of addicted to the Internet recently." },
+          { letter: "B", text: "Harry is kind of addicted on the Internet recently." },
+          { letter: "C", text: "Harry was kind of addicted with Internet recently." },
+          { letter: "D", text: "Harry has kind of addicted to Internet recently." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Dạo gần đây Harry có vẻ khá nghiện Mạng Internet.'",
+          step2: [
+            "A. Harry has been kind of addicted to the Internet recently. (Đúng thì Hiện tại hoàn thành với 'recently', tính từ 'addicted to' và 'the Internet').",
+            "B. ...is... addicted on... (Dấu hiệu 'recently' nên dùng Hiện tại hoàn thành và sai giới từ 'on').",
+            "C. ...addicted with... (Sai giới từ 'with').",
+            "D. ...has kind of... (Thiếu động từ to-be 'been' trước tính từ 'addicted')."
+          ],
+          step3: "Tại sao chọn A? Trạng từ 'recently' là dấu hiệu của thì Hiện tại hoàn thành: 'has been'. Cụm tính từ cố định: 'be addicted to the Internet'.",
+          step4: "Loại B, C sai giới từ; loại D thiếu to-be 'been'."
+        }
+      },
+      {
+        id: "viii_3",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "3. Play/ beach games/ be/ one/ villagers' leisure activities",
+        options: [
+          { letter: "A", text: "Playing beach games is one of the villagers' leisure activities." },
+          { letter: "B", text: "Play beach games is one of villagers' leisure activities." },
+          { letter: "C", text: "Playing beach games are one of the villagers' leisure activities." },
+          { letter: "D", text: "Playing beach games is one in the villagers' leisure activities." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Chơi các trò chơi trên bãi biển là một trong những hoạt động giải trí của dân làng.'",
+          step2: [
+            "A. Playing beach games is one of the villagers' leisure activities. (Đúng danh động từ 'Playing' làm chủ ngữ số ít đi với 'is' và cụm 'one of').",
+            "B. Play beach... (Dùng V-bare làm chủ ngữ là sai).",
+            "C. ...are... (Mắc lỗi chia 'are' theo danh từ số nhiều 'games', trong khi chủ ngữ chính là danh động từ 'Playing' số ít).",
+            "D. ...one in... (Dùng sai giới từ 'in' thay vì 'one of')."
+          ],
+          step3: "Tại sao chọn A? Danh động từ làm chủ ngữ: 'Playing beach games' ➔ động từ to-be số ít 'is'. Cấu trúc: 'one of + the + N số nhiều' (one of the villagers' leisure activities).",
+          step4: "Loại B dùng V-bare; loại C chia sai to-be 'are'; loại D sai giới từ 'in'."
+        }
+      },
+      {
+        id: "viii_4",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "4. Hobbies/ such as/ play/ sports/ or/ run/ be/ good/ your health",
+        options: [
+          { letter: "A", text: "Hobbies such as playing sports or running are good for your health." },
+          { letter: "B", text: "Hobbies such as play sports or run are good for your health." },
+          { letter: "C", text: "Hobbies such as playing sports or running is good for your health." },
+          { letter: "D", text: "Hobbies such as playing sports or running are good to your health." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Các sở thích như chơi thể thao hoặc chạy bộ đều tốt cho sức khỏe của bạn.'",
+          step2: [
+            "A. Hobbies such as playing sports or running are good for your health. (Đúng dạng V-ing sau 'such as', to-be 'are' số nhiều và cụm 'good for').",
+            "B. ...such as play... or run... (Sai dạng V-bare sau 'such as').",
+            "C. ...is good... (Chia sai to-be số ít 'is' khi chủ ngữ chính là 'Hobbies' số nhiều).",
+            "D. ...good to... (Sai giới từ 'to', tốt cho sức khỏe phải là 'good for')."
+          ],
+          step3: "Tại sao chọn A? Sau 'such as' cần danh từ/danh động từ: 'playing... or running'. Chủ ngữ chính 'Hobbies' số nhiều đi với to-be 'are'. Cụm từ: 'be good for health'.",
+          step4: "Loại B dùng V-bare; loại C chia sai to-be 'is'; loại D sai giới từ 'to'."
+        }
+      },
+      {
+        id: "viii_5",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "5. When/ summer/ come, / they/ like/ go hiking/ mountains",
+        options: [
+          { letter: "A", text: "When summer comes, they like going hiking in the mountains." },
+          { letter: "B", text: "When summer come, they like to go hiking on the mountains." },
+          { letter: "C", text: "When summer comes, they like go hiking in the mountains." },
+          { letter: "D", text: "When summer is coming, they likes going hiking in the mountains." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Khi mùa hè đến, họ thích đi leo núi.'",
+          step2: [
+            "A. When summer comes, they like going hiking in the mountains. (Đúng ngữ pháp Hiện tại đơn và cụm 'go hiking in the mountains').",
+            "B. ...summer come... on... (Chưa chia 'comes' thêm 's' và sai giới từ 'on').",
+            "C. ...like go hiking... (Thiếu V-ing/to-V sau 'like').",
+            "D. ...they likes... (Chủ ngữ số nhiều 'they' không thêm 's' vào 'like')."
+          ],
+          step3: "Tại sao chọn A? Thì Hiện tại đơn diễn tả sự thật/thói quen: 'summer (số ít) comes'. Cấu trúc chỉ sở thích: 'like + V-ing' (like going hiking). Cụm vị trí: 'in the mountains'.",
+          step4: "Loại B, C, D sai chia động từ và thiếu dạng động từ sau 'like'."
+        }
+      },
+      {
+        id: "viii_6",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "6. I/ play/ badminton/ badly/ Tom /.",
+        options: [
+          { letter: "A", text: "I play badminton more badly than Tom." },
+          { letter: "B", text: "I play badminton worse than Tom." },
+          { letter: "C", text: "I play badminton badly than Tom." },
+          { letter: "D", text: "I play badminton as badly than Tom." }
+        ],
+        correct: "B",
+        explanation: {
+          step1: "Dịch câu: 'Tôi chơi cầu lông tệ hơn Tom.'",
+          step2: [
+            "A. ...more badly... (Mắc lỗi không dùng dạng so sánh hơn bất quy tắc của 'badly' là 'worse').",
+            "B. I play badminton worse than Tom. (Đúng dạng so sánh hơn bất quy tắc của trạng từ 'badly' là 'worse than').",
+            "C. ...badly than... (Thiếu dạng so sánh hơn).",
+            "D. ...as badly than... (Mắc lỗi kết hợp sai cặp 'as... than')."
+          ],
+          step3: "Tại sao chọn B? So sánh hơn bất quy tắc của tính từ/trạng từ 'bad / badly' là 'WORSE THAN'.",
+          step4: "Loại A dùng 'more badly' sai ngữ pháp; loại C, D sai cặp từ so sánh."
+        }
+      },
+      {
+        id: "viii_7",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "7. Today/ the/ sun/ shine/ brightly / yesterday /.",
+        options: [
+          { letter: "A", text: "Today the sun shines more brightly than yesterday." },
+          { letter: "B", text: "Today the sun shines as brightly than yesterday." },
+          { letter: "C", text: "Today the sun is shining brightly than yesterday." },
+          { letter: "D", text: "Today the sun shines brighter than yesterday." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Hôm nay mặt trời chiếu sáng rực rỡ hơn hôm qua.'",
+          step2: [
+            "A. Today the sun shines more brightly than yesterday. (Đúng so sánh hơn trạng từ dài 'more brightly than').",
+            "B. ...as brightly than... (Mắc lỗi kết hợp sai cặp 'as... than').",
+            "C. ...brightly than... (Thiếu 'more' trong so sánh hơn).",
+            "D. ...brighter... (Trạng từ đuôi -ly 'brightly' dùng 'more brightly', không dùng 'brighter' cho hành động 'shines')."
+          ],
+          step3: "Tại sao chọn A? Động từ thường 'shines' cần trạng từ 'brightly'. So sánh hơn của trạng từ đuôi -ly: 'MORE + Adv (brightly) + THAN'.",
+          step4: "Loại B kết hợp sai từ so sánh; loại C thiếu 'more'; loại D dùng sai tính từ ngắn 'brighter'."
+        }
+      },
+      {
+        id: "viii_8",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "8. You / decorate/ house/ beautifully/ I/ do /.",
+        options: [
+          { letter: "A", text: "You decorate the house more beautifully than I do." },
+          { letter: "B", text: "You decorate the house beautifully than I do." },
+          { letter: "C", text: "You decorate the house as beautifully than I do." },
+          { letter: "D", text: "You decorate house more beautiful than I do." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Bạn trang trí nhà cửa đẹp hơn tôi làm.'",
+          step2: [
+            "A. You decorate the house more beautifully than I do. (Đúng so sánh hơn trạng từ 'more beautifully than').",
+            "B. ...beautifully than... (Thiếu 'more' trong so sánh hơn).",
+            "C. ...as beautifully than... (Kết hợp sai cặp 'as... than').",
+            "D. ...more beautiful... (Dùng sai tính từ 'beautiful' bổ nghĩa cho động từ 'decorate')."
+          ],
+          step3: "Tại sao chọn A? Bổ nghĩa cho động từ 'decorate' cần trạng từ 'beautifully'. So sánh hơn trạng từ dài: 'MORE beautifully THAN I do'.",
+          step4: "Loại B thiếu 'more'; loại C sai từ so sánh; loại D dùng sai tính từ."
+        }
+      },
+      {
+        id: "viii_9",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "9. Nancy / work/ hard/ other/ students/ class /.",
+        options: [
+          { letter: "A", text: "Nancy works harder than other students in the class." },
+          { letter: "B", text: "Nancy works more hard than other students in the class." },
+          { letter: "C", text: "Nancy work harder than other students in the class." },
+          { letter: "D", text: "Nancy works as hard than other students in the class." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Nancy học tập/làm việc chăm chỉ hơn các học sinh khác trong lớp.'",
+          step2: [
+            "A. Nancy works harder than other students in the class. (Đúng so sánh hơn trạng từ ngắn 'harder than' và chia 'works' thêm 's').",
+            "B. ...more hard... (Sai vì 'hard' là trạng từ ngắn, so sánh hơn là 'harder', không dùng 'more hard').",
+            "C. Nancy work... (Chưa chia động từ 'works' theo chủ ngữ số ít 'Nancy').",
+            "D. ...as hard than... (Mắc lỗi kết hợp sai cặp 'as... than')."
+          ],
+          step3: "Tại sao chọn A? So sánh hơn của trạng từ ngắn 'hard' là 'HARDER THAN'. Động từ chia số ít theo chủ ngữ 'Nancy' ➔ 'works'. Cụm từ: 'in the class'.",
+          step4: "Loại B dùng 'more hard'; loại C chưa chia động từ; loại D sai cặp từ so sánh."
+        }
+      },
+      {
+        id: "viii_10",
+        section: "VIII. Write complete sentences using the cues given.",
+        question: "10. Jack/ swim/ fast/ any/ other/ people/ the/ race /.",
+        options: [
+          { letter: "A", text: "Jack swims faster than any other person in the race." },
+          { letter: "B", text: "Jack swims more fast than any other people in the race." },
+          { letter: "C", text: "Jack swim faster than any other person in the race." },
+          { letter: "D", text: "Jack swims as fast than any other person in the race." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Jack bơi nhanh hơn bất kỳ người nào khác trong cuộc đua.'",
+          step2: [
+            "A. Jack swims faster than any other person in the race. (Đúng so sánh hơn trạng từ ngắn 'faster than' và chia động từ 'swims').",
+            "B. ...more fast... (Sai vì 'fast' là trạng từ ngắn, dùng 'faster', không dùng 'more fast').",
+            "C. Jack swim... (Chưa chia động từ 'swims' thêm 's' theo chủ ngữ số ít 'Jack').",
+            "D. ...as fast than... (Mắc lỗi kết hợp sai cặp 'as... than')."
+          ],
+          step3: "Tại sao chọn A? So sánh hơn của trạng từ ngắn 'fast' là 'FASTER THAN'. Động từ chia số ít: 'swims'. Cấu trúc: 'faster than any line/other person in the race'.",
+          step4: "Loại B dùng 'more fast'; loại C chưa chia động từ; loại D sai cặp từ so sánh."
+        }
+      },
+
+      // ----- SECTION IX -----
+      {
+        id: "ix_1",
+        section: "IX. Complete the second sentence so that it means the same as the first one.",
+        question: "1. Jenny likes lying on a sofa and relaxing.<br>➔ Jenny's interested _______.",
+        options: [
+          { letter: "A", text: "in lying on a sofa and relaxing." },
+          { letter: "B", text: "on lying on a sofa and relaxing." },
+          { letter: "C", text: "to lie on a sofa and relaxing." },
+          { letter: "D", text: "at lying on a sofa and relaxing." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Jenny thích nằm trên ghế sofa và thư giãn.' ➔ 'Jenny hứng thú với việc nằm trên ghế sofa và thư giãn.'",
+          step2: [
+            "A. in lying on a sofa and relaxing. (Đúng cấu trúc 'be interested in + V-ing').",
+            "B, D. ...on / at... (Sai giới từ đi với 'interested').",
+            "C. ...to lie... (Sai dạng 'to-V' sau 'interested in')."
+          ],
+          step3: "Tại sao chọn A? Cấu trúc sở thích đồng nghĩa: 'S + like + V-ing' ⇔ 'S + BE INTERESTED IN + V-ING' (Jenny's interested IN LYING...).",
+          step4: "Loại B, D sai giới từ; loại C sai dạng động từ."
+        }
+      },
+      {
+        id: "ix_2",
+        section: "IX. Complete the second sentence so that it means the same as the first one.",
+        question: "2. My brother dislikes going for a walk. (hates)<br>➔ My brother _______.",
+        options: [
+          { letter: "A", text: "hates going for a walk." },
+          { letter: "B", text: "hates to going for a walk." },
+          { letter: "C", text: "hate going for a walk." },
+          { letter: "D", text: "is hating going for a walk." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Anh trai tôi không thích đi dạo.' ➔ 'Anh trai tôi ghét đi dạo.'",
+          step2: [
+            "A. hates going for a walk. (Đúng cấu trúc hate + V-ing và chia 'hates' số ít).",
+            "B. ...hates to going... (Mắc lỗi dùng 'to V-ing').",
+            "C. ...hate... (Chưa chia động từ 'hates' thêm 's' theo chủ ngữ số ít 'My brother').",
+            "D. ...is hating... (Động từ tri giác/cảm xúc 'hate' không dùng thì tiếp diễn)."
+          ],
+          step3: "Tại sao chọn A? Từ ghét đồng nghĩa mang mức độ không thích: 'dislike' ➔ 'HATE + V-ing'. Động từ chia số ít ở Hiện tại đơn: 'My brother (số ít) + HATES going...'.",
+          step4: "Loại B sai dạng động từ; loại C chưa chia 's'; loại D dùng sai thì tiếp diễn."
+        }
+      },
+      {
+        id: "ix_3",
+        section: "IX. Complete the second sentence so that it means the same as the first one.",
+        question: "3. Are you a fan of romantic novels? (adore)<br>➔ Do you _______?",
+        options: [
+          { letter: "A", text: "adore romantic novels?" },
+          { letter: "B", text: "adore to romantic novels?" },
+          { letter: "C", text: "adore reading romantic novels?" },
+          { letter: "D", text: "adores romantic novels?" }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Bạn có phải là người hâm mộ tiểu thuyết lãng mạn không?' ➔ 'Bạn có mê/yêu thích tiểu thuyết lãng mạn không?'",
+          step2: [
+            "A. adore romantic novels? (Đúng cấu trúc 'adore + N' trong câu hỏi nghi vấn 'Do you...').",
+            "B. ...adore to... (Thừa giới từ 'to' sau động từ 'adore').",
+            "C. ...reading... (Thừa động từ 'reading' không có trong cụm từ gốc của đề bài).",
+            "D. ...adores... (Sai vì sau trợ động từ 'Do' phải dùng động từ nguyên thể 'adore')."
+          ],
+          step3: "Tại sao chọn A? Cấu trúc quy đổi từ người hâm mộ sang động từ yêu thích: 'be a fan of + N' ⇔ 'ADORE + N'. Trợ động từ 'Do you' đi với V-bare 'adore romantic novels?'.",
+          step4: "Loại B thừa giới từ 'to'; loại C thừa từ; loại D chia sai dạng động từ."
+        }
+      },
+      {
+        id: "ix_4",
+        section: "IX. Complete the second sentence so that it means the same as the first one.",
+        question: "4. I'm obsessed with eating Korean food. (enjoy)<br>➔ I _______.",
+        options: [
+          { letter: "A", text: "enjoy eating Korean food." },
+          { letter: "B", text: "enjoy to eat Korean food." },
+          { letter: "C", text: "enjoys eating Korean food." },
+          { letter: "D", text: "am enjoying eating Korean food." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Tôi bị ám ảnh/rất cuồng ăn đồ ăn Hàn Quốc.' ➔ 'Tôi thích ăn đồ ăn Hàn Quốc.'",
+          step2: [
+            "A. enjoy eating Korean food. (Đúng cấu trúc enjoy + V-ing và chia động từ với chủ ngữ 'I').",
+            "B. ...enjoy to eat... (Mắc lỗi dùng 'to-V' sau 'enjoy').",
+            "C. ...enjoys... (Sai chia động từ 'enjoys' thêm 's' với chủ ngữ 'I').",
+            "D. ...am enjoying... (Dùng thì tiếp diễn là không chuẩn ngữ cảnh sở thích lâu dài)."
+          ],
+          step3: "Tại sao chọn A? Cấu trúc cuồng/thích làm gì quy đổi sang động từ sở thích: 'be obsessed with + V-ing' ⇔ 'ENJOY + V-ING' (I enjoy eating...).",
+          step4: "Loại B sai dạng 'to-V'; loại C chia sai động từ với chủ ngữ 'I'; loại D sai thì tiếp diễn."
+        }
+      },
+      {
+        id: "ix_5",
+        section: "IX. Complete the second sentence so that it means the same as the first one.",
+        question: "5. My sister and I fancy reading novels when we have free time. (fond)<br>➔ My sister and I _______.",
+        options: [
+          { letter: "A", text: "are fond of reading novels when we have free time." },
+          { letter: "B", text: "is fond of reading novels when we have free time." },
+          { letter: "C", text: "are fond in reading novels when we have free time." },
+          { letter: "D", text: "are fond to read novels when we have free time." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Chị tôi và tôi thích đọc tiểu thuyết khi chúng tôi có thời gian rảnh.' ➔ 'Chị tôi và tôi thích đọc tiểu thuyết...'",
+          step2: [
+            "A. are fond of reading novels when we have free time. (Đúng to-be 'are' số nhiều và cụm 'be fond of + V-ing').",
+            "B. ...is fond... (Chia sai to-be 'is' số ít khi chủ ngữ là 2 người 'My sister and I').",
+            "C. ...fond in... (Sai giới từ 'in', 'fond' đi với 'of').",
+            "D. ...fond to read... (Sai dạng 'to-V' sau 'fond of')."
+          ],
+          step3: "Tại sao chọn A? Cấu trúc quy đổi yêu thích: 'fancy + V-ing' ⇔ 'BE FOND OF + V-ING'. Chủ ngữ ghép 2 người 'My sister and I' (số nhiều) ➔ dùng to-be 'ARE fond of reading...'.",
+          step4: "Loại B chia sai to-be số ít; loại C, D sai giới từ và dạng động từ."
+        }
+      },
+
+      // ----- SECTION X -----
+      {
+        id: "x_1",
+        section: "X. Use the conjunctions provided to connect the sentences.",
+        question: "1. We came to the party; however, the guests had gone home. (but)",
+        options: [
+          { letter: "A", text: "We came to the party, but the guests had gone home." },
+          { letter: "B", text: "We came to the party; but, the guests had gone home." },
+          { letter: "C", text: "We came to the party but, the guests had gone home." },
+          { letter: "D", text: "We came to the party, but the guests had gone home, however." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Chúng tôi đến bữa tiệc; tuy nhiên, các vị khách đã về nhà.' ➔ Nối bằng liên từ 'but': 'Chúng tôi đến bữa tiệc, nhưng các vị khách đã về nhà.'",
+          step2: [
+            "A. We came to the party, but the guests had gone home. (Đúng quy tắc dấu phẩy trước liên từ đẳng lập 'but').",
+            "B. ...party; but,... (Dùng dấu chấm phẩy và phẩy quanh 'but' như trạng từ liên kết là sai).",
+            "C. ...party but,... (Đặt dấu phẩy đằng sau 'but' là sai).",
+            "D. ...however. (Thừa từ 'however' ở cuối câu)."
+          ],
+          step3: "Tại sao chọn A? Quy đổi từ trạng từ liên kết 'however' sang liên từ đẳng lập chỉ sự tương phản 'BUT': 'Mệnh đề 1, BUT + Mệnh đề 2' (đứng sau dấu phẩy).",
+          step4: "Loại B, C sai quy tắc dấu câu; loại D thừa từ 'however'."
+        }
+      },
+      {
+        id: "x_2",
+        section: "X. Use the conjunctions provided to connect the sentences.",
+        question: "2. We can prepare a big meal for dinner. We can eat out in a French restaurant. (or)",
+        options: [
+          { letter: "A", text: "We can prepare a big meal for dinner, or we can eat out in a French restaurant." },
+          { letter: "B", text: "We can prepare a big meal for dinner, or can eat out in a French restaurant." },
+          { letter: "C", text: "We can prepare a big meal for dinner or, we can eat out in a French restaurant." },
+          { letter: "D", text: "We can prepare a big meal for dinner; or we can eat out in a French restaurant." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Chúng ta có thể chuẩn bị một bữa ăn lớn cho tối nay, hoặc chúng ta có thể đi ăn ngoài ở một nhà hàng Pháp.'",
+          step2: [
+            "A. We can prepare a big meal for dinner, or we can eat out in a French restaurant. (Đúng liên từ chỉ sự lựa chọn 'or').",
+            "B. ...or can eat... (Mất chủ ngữ 'we' ở mệnh đề thứ 2).",
+            "C. ...dinner or, we... (Đặt dấu phẩy đằng sau 'or' là sai).",
+            "D. ...dinner; or... (Dùng dấu chấm phẩy trước 'or' là sai)."
+          ],
+          step3: "Tại sao chọn A? Nối hai mệnh đề độc lập chỉ sự lựa chọn bằng liên từ 'or', phía trước có dấu phẩy: 'Mệnh đề 1, OR + Mệnh đề 2'.",
+          step4: "Loại B thiếu chủ ngữ; loại C, D sai quy tắc dấu câu."
+        }
+      },
+      {
+        id: "x_3",
+        section: "X. Use the conjunctions provided to connect the sentences.",
+        question: "3. You have to wear a helmet when riding a bike. You will be fined. (otherwise)",
+        options: [
+          { letter: "A", text: "You have to wear a helmet when riding a bike; otherwise, you will be fined." },
+          { letter: "B", text: "You have to wear a helmet when riding a bike, otherwise you will be fined." },
+          { letter: "C", text: "You have to wear a helmet when riding a bike, otherwise, you will be fined." },
+          { letter: "D", text: "You have to wear a helmet when riding a bike; otherwise you will be fined." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu: 'Bạn phải đội mũ bảo hiểm khi đi xe đạp; nếu không thì, bạn sẽ bị phạt tiền.'",
+          step2: [
+            "A. ...riding a bike; otherwise, you will be fined. (Đúng chuẩn quy tắc dấu câu của trạng từ liên kết 'otherwise').",
+            "B, C. ...bike, otherwise... (Dùng dấu phẩy trước 'otherwise' nối 2 mệnh đề độc lập là sai).",
+            "D. ...otherwise you... (Thiếu dấu phẩy đằng sau 'otherwise')."
+          ],
+          step3: "Tại sao chọn A? Trạng từ liên kết 'otherwise' (nếu không thì): đứng sau dấu chấm phẩy ';' và đứng trước dấu phẩy ',': 'Mệnh đề 1; OTHERWISE, Mệnh đề 2'.",
+          step4: "Các phương án B, C, D sai quy tắc đặt dấu phẩy/chấm phẩy."
+        }
+      },
+      {
+        id: "x_4",
+        section: "X. Use the conjunctions provided to connect the sentences.",
+        question: "4. My sister follows a diet plan, but she can't lose weight. (however)",
+        options: [
+          { letter: "A", text: "My sister follows a diet plan; however, she can't lose weight." },
+          { letter: "B", text: "My sister follows a diet plan, however, she can't lose weight." },
+          { letter: "C", text: "My sister follows a diet plan, however she can't lose weight." },
+          { letter: "D", text: "My sister follows a diet plan; however she can't lose weight." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Chị tôi tuân theo một chế độ ăn kiêng, nhưng cô ấy không thể giảm cân.' ➔ Nối bằng 'however': 'Chị tôi tuân theo một chế độ ăn kiêng; tuy nhiên, cô ấy không thể giảm cân.'",
+          step2: [
+            "A. My sister follows a diet plan; however, she can't lose weight. (Đúng chuẩn quy tắc dấu câu của 'however').",
+            "B, C. ...plan, however... (Dùng dấu phẩy trước 'however' nối 2 mệnh đề độc lập là sai).",
+            "D. ...however she... (Thiếu dấu phẩy đằng sau 'however')."
+          ],
+          step3: "Tại sao chọn A? Quy đổi từ liên từ 'but' sang trạng từ liên kết 'however': Nối 2 mệnh đề bằng dấu chấm phẩy ';' trước 'however' và dấu phẩy ',' ngay sau 'however'.",
+          step4: "Các phương án B, C, D sai quy tắc dấu câu."
+        }
+      },
+      {
+        id: "x_5",
+        section: "X. Use the conjunctions provided to connect the sentences.",
+        question: "5. Jane was sick, so she missed all of the exams last week. (therefore)",
+        options: [
+          { letter: "A", text: "Jane was sick; therefore, she missed all of the exams last week." },
+          { letter: "B", text: "Jane was sick, therefore she missed all of the exams last week." },
+          { letter: "C", text: "Jane was sick, therefore, she missed all of the exams last week." },
+          { letter: "D", text: "Jane was sick; therefore she missed all of the exams last week." }
+        ],
+        correct: "A",
+        explanation: {
+          step1: "Dịch câu gốc: 'Jane bị ốm, vì thế cô ấy đã bỏ lỡ tất cả các bài thi tuần trước.' ➔ Nối bằng 'therefore': 'Jane bị ốm; do đó, cô ấy đã bỏ lỡ tất cả các bài thi tuần trước.'",
+          step2: [
+            "A. Jane was sick; therefore, she missed all of the exams last week. (Đúng chuẩn quy tắc dấu câu của 'therefore').",
+            "B, C. ...sick, therefore... (Dùng dấu phẩy trước 'therefore' nối 2 mệnh đề độc lập là sai).",
+            "D. ...therefore she... (Thiếu dấu phẩy đằng sau 'therefore')."
+          ],
+          step3: "Tại sao chọn A? Quy đổi từ liên từ kết quả 'so' sang trạng từ liên kết 'therefore': Nối 2 mệnh đề bằng dấu chấm phẩy ';' trước 'therefore' và dấu phẩy ',' ngay sau 'therefore'.",
+          step4: "Các phương án B, C, D sai quy tắc dấu câu."
+        }
+      }
+    ];
+
+    /* ==========================================
+       2. TẠO ÂM THANH BẰNG WEB AUDIO API
+       ========================================== */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(110, audioCtx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.25);
+      }
+    }
+
+    /* ==========================================
+       3. HIỆU ỨNG PHÁO GIẤY (CONFETTI)
+       ========================================== */
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const colors = ['#8854C0', '#FDCB6E', '#00C9A7', '#FF7675', '#00D26A', '#6C5CE7'];
+
+      for (let i = 0; i < 90; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 9 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 4 + 2,
+          rotation: Math.random() * 360
+        });
+      }
+
+      let animationFrame;
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speed;
+          p.rotation += 2;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+
+        if (pieces.some(p => p.y < canvas.height)) {
+          animationFrame = requestAnimationFrame(render);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          cancelAnimationFrame(animationFrame);
+        }
+      }
+      render();
+    }
+
+    /* ==========================================
+       4. LOGIC HIỂN THỊ CÂU HỎI (GIỮ NGUYÊN THỨ TỰ)
+       ========================================== */
+    let userAnswers = {};
+
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex !== 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    function renderQuiz() {
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = '';
+
+      const sections = {};
+      quizData.forEach(item => {
+        if (!sections[item.section]) {
+          sections[item.section] = [];
+        }
+        sections[item.section].push(item);
+      });
+
+      for (const secTitle in sections) {
+        const secHeader = document.createElement('div');
+        secHeader.className = 'section-heading';
+        secHeader.innerHTML = `📌 ${secTitle}`;
+        quizContainer.appendChild(secHeader);
+
+        sections[secTitle].forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'question-card';
+          card.id = `q-card-${q.id}`;
+
+          const shuffledOptions = shuffle([...q.options]);
+
+          let optionsHTML = '<div class="options-grid">';
+          shuffledOptions.forEach(opt => {
+            optionsHTML += `
+              <button class="option-btn" 
+                      id="btn-${q.id}-${opt.letter}" 
+                      onclick="selectAnswer('${q.id}', '${opt.letter}', '${q.correct}')">
+                <strong>${opt.letter}.</strong> ${opt.text}
+              </button>
+            `;
+          });
+          optionsHTML += '</div>';
+
+          let expStepsHTML = '';
+          if (q.explanation.step2 && Array.isArray(q.explanation.step2)) {
+            expStepsHTML = '<ul>' + q.explanation.step2.map(item => `<li>${item}</li>`).join('') + '</ul>';
+          }
+
+          const explanationHTML = `
+            <div class="explanation-box" id="exp-${q.id}">
+              <div class="exp-title">💡 PHẦN GIẢI THÍCH CHI TIẾT TỪ MS LÊ HẰNG:</div>
+              <div class="step"><strong>1. Phân tích & Dịch nghĩa câu hỏi:</strong> ${q.explanation.step1}</div>
+              ${expStepsHTML}
+              <div class="step"><strong class="highlight-green">2. Tại sao chọn đáp án đúng?</strong> ${q.explanation.step3}</div>
+              <div class="step"><strong>3. Phân tích lỗi sai các đáp án còn lại:</strong> ${q.explanation.step4}</div>
+            </div>
+          `;
+
+          card.innerHTML = `
+            <div class="question-title">${q.question}</div>
+            ${optionsHTML}
+            ${explanationHTML}
+          `;
+
+          quizContainer.appendChild(card);
+        });
+      }
+    }
+
+    function selectAnswer(qId, selectedLetter, correctLetter) {
+      if (userAnswers[qId]) return;
+
+      userAnswers[qId] = selectedLetter;
+
+      const isCorrect = (selectedLetter === correctLetter);
+      const selectedBtn = document.getElementById(`btn-${qId}-${selectedLetter}`);
+      const correctBtn = document.getElementById(`btn-${qId}-${correctLetter}`);
+      const expBox = document.getElementById(`exp-${qId}`);
+
+      const allBtns = document.querySelectorAll(`#q-card-${qId} .option-btn`);
+      allBtns.forEach(btn => btn.classList.add('disabled'));
+
+      if (isCorrect) {
+        selectedBtn.classList.add('correct');
+        playSound('correct');
+        triggerConfetti();
+      } else {
+        selectedBtn.classList.add('wrong');
+        correctBtn.classList.add('correct');
+        playSound('wrong');
+      }
+
+      if (expBox) {
+        expBox.style.display = 'block';
+      }
+
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const totalCount = quizData.length;
+      const percentage = (answeredCount / totalCount) * 100;
+      document.getElementById('progress-bar').style.width = percentage + '%';
+    }
+
+    /* ==========================================
+       5. LOGIC CHẤM ĐIỂM & TỔNG KẾT
+       ========================================== */
+    function submitQuiz() {
+      let score = 0;
+      const total = quizData.length;
+
+      quizData.forEach(q => {
+        if (userAnswers[q.id] === q.correct) {
+          score++;
+        }
+      });
+
+      const percentage = (score / total) * 100;
+      let feedback = "";
+
+      if (percentage < 50) {
+        feedback = "Điểm lần này chưa cao lắm, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+      } else if (percentage <= 80) {
+        feedback = "Con đã có tiến bộ khá ổn rồi, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!";
+      } else {
+        feedback = "Làm tốt lắm, con cố gắng ring điểm 10 ở lần sau nha!";
+        triggerConfetti();
+      }
+
+      document.getElementById('modal-score-text').innerText = `${score} / ${total}`;
+      document.getElementById('modal-feedback-text').innerText = feedback;
+      document.getElementById('result-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('result-modal').style.display = 'none';
+    }
+
+    window.onload = function() {
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
